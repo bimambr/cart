@@ -49,6 +49,7 @@
                 ggplot2
                 loo
                 irrCAC
+                boot
 
                 styler
                 lintr

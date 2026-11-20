@@ -1,4 +1,5 @@
 library(irrCAC)
+library(boot)
 
 args <- commandArgs(trailingOnly = TRUE)
 
@@ -90,36 +91,31 @@ for (metric in metrics) {
   cat(sprintf("--- %s ---\n", toupper(metric)))
 
   rater_cols <- paste0(metric, "_R", 1:num_raters)
-  rating_data <- merged_df[, rater_cols, drop = FALSE]
-  orig_ac2_res <- gwet.ac1.raw(rating_data,
+  rating_mat <- as.matrix(merged_df[, rater_cols, drop = FALSE])
+  orig_ac2 <- gwet.ac1.raw(rating_mat,
     weights = "quadratic",
     categ.labels = 1:3
-  )
-  orig_ac2 <- orig_ac2_res$est$coeff.val
+  )$est$coeff.val
 
-  boot_ac2 <- numeric(B)
+  idx_list <- split(seq_len(nrow(rating_mat)), as.character(merged_df$idiom_id))
+  cluster_ids <- names(idx_list)
 
-  for (b in 1:B) {
-    boot_ids <- sample(unique_ids, replace = TRUE)
-    boot_list <- lapply(boot_ids, function(id) {
-      merged_df[merged_df$idiom_id == id, rater_cols, drop = FALSE]
-    })
-    boot_df <- do.call(rbind, boot_list)
-    boot_val <- tryCatch(
-      {
-        gwet.ac1.raw(boot_df,
-          weights = "quadratic",
-          categ.labels = 1:3
-        )$est$coeff.val
-      },
+  ac2_stat <- function(ids, i) {
+    sampled_rows <- unlist(idx_list[ids[i]], use.names = FALSE)
+    boot_mat <- rating_mat[sampled_rows, , drop = FALSE]
+    tryCatch(
+      gwet.ac1.raw(
+        boot_mat,
+        weights = "quadratic",
+        categ.labels = 1:3
+      )$est$coeff.val,
       error = function(e) NA
     )
-    boot_ac2[b] <- boot_val
   }
 
-  boot_ac2_clean <- na.omit(boot_ac2)
-  boot_se <- sd(boot_ac2_clean)
-  boot_ci <- quantile(boot_ac2_clean, probs = c(0.025, 0.975))
+  bt <- boot(cluster_ids, ac2_stat, R = B, parallel = "multicore", ncpus = 4)
+  boot_se <- sd(bt$t[, 1], na.rm = TRUE)
+  boot_ci <- quantile(bt$t[, 1], probs = c(0.025, 0.975), na.rm = TRUE)
 
   cat(sprintf("Original AC2:    %.3f\n", orig_ac2))
   cat(sprintf("Bootstrap SE:    %.3f\n", boot_se))
