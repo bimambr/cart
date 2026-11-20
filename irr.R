@@ -82,7 +82,7 @@ cat(
   "to correct SE for repeated measures.\n\n"
 )
 
-B <- 1000
+B <- 5000
 unique_ids <- unique(merged_df$idiom_id)
 set.seed(42)
 
