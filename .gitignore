@@ -1,6 +1,7 @@
 /*.csv
 /*.xlsx
 /*.xls
+*.docx
 *.gguf
 *.pyc
 
@@ -8,9 +9,10 @@
 hints/
 *_results_*
 factorial_*
-blind_key.json
+/*.json
 /*.jsonl
 /*.csv#
+corpus/test.json
 
 # Nix
 # `nix develop --profile ./.nix`
@@ -21,6 +23,8 @@ tmp/
 Rplots.pdf
 bayes.txt
 *.rds
+*.svg
+
 
 # RAG
 mixedbread-ai/
