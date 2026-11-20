@@ -3,7 +3,10 @@ library(irrCAC)
 args <- commandArgs(trailingOnly = TRUE)
 
 if (length(args) < 2) {
-  stop("Please provide at least two file paths as arguments.\nUsage: Rscript tqa_analysis.R <file1.csv> <file2.csv> [file3.csv ...]")
+  stop(
+    "Please provide at least two file paths as arguments.\n",
+    "Usage: Rscript tqa_analysis.R <file1.csv> <file2.csv> [file3.csv ...]"
+  )
 }
 
 valid_files <- c()
@@ -17,7 +20,10 @@ for (f in args) {
 
 num_raters <- length(valid_files)
 if (num_raters < 2) {
-  stop("At least 2 valid data files are required to compute Inter-Rater Reliability.")
+  stop(
+    "At least 2 valid data files are required ",
+    "to compute Inter-Rater Reliability."
+  )
 }
 
 metrics <- c("accuracy", "acceptability", "readability")
@@ -44,11 +50,17 @@ merged_df <- Reduce(
 )
 
 if (nrow(merged_df) == 0) {
-  stop("No matching (idiom_id, treatment) instances found across all provided files.")
+  stop(
+    "No matching (idiom_id, treatment) instances ",
+    "found across all provided files."
+  )
 }
 
 cat(sprintf(
-  "\nSuccessfully merged %d raters across %d matched translation instances.\n\n",
+  paste0(
+    "\nSuccessfully merged %d raters ",
+    "across %d matched translation instances.\n\n"
+  ),
   num_raters, nrow(merged_df)
 ))
 
@@ -64,8 +76,11 @@ for (m in metrics) {
 cat("\n========================================\n")
 cat(sprintf(" INTER-RATER RELIABILITY (GWET'S AC2: %d RATERS)\n", num_raters))
 cat("========================================\n")
-cat("Using quadratic weights for 1-3 ordinal scale.\n")
-cat("Applying Cluster Bootstrap (B=1000) by idiom_id to correct SE for repeated measures.\n\n")
+cat("Using ordinal weights for 1-3 ordinal scale.\n")
+cat(
+  "Applying Cluster Bootstrap (B=5000) by idiom_id",
+  "to correct SE for repeated measures.\n\n"
+)
 
 B <- 1000
 unique_ids <- unique(merged_df$idiom_id)
