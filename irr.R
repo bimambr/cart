@@ -93,7 +93,7 @@ for (metric in metrics) {
   rater_cols <- paste0(metric, "_R", 1:num_raters)
   rating_mat <- as.matrix(merged_df[, rater_cols, drop = FALSE])
   orig_ac2 <- gwet.ac1.raw(rating_mat,
-    weights = "quadratic",
+    weights = "ordinal",
     categ.labels = 1:3
   )$est$coeff.val
 
@@ -106,7 +106,7 @@ for (metric in metrics) {
     tryCatch(
       gwet.ac1.raw(
         boot_mat,
-        weights = "quadratic",
+        weights = "ordinal",
         categ.labels = 1:3
       )$est$coeff.val,
       error = function(e) NA
