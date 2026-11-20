@@ -1,5 +1,9 @@
+library(dplyr)
+library(ggplot2)
 library(irrCAC)
 library(boot)
+
+if (!interactive()) pdf(NULL)
 
 args <- commandArgs(trailingOnly = TRUE)
 
@@ -65,14 +69,70 @@ cat(sprintf(
   num_raters, nrow(merged_df)
 ))
 
-for (m in metrics) {
+plot_data <- do.call(rbind, lapply(metrics, function(m) {
   a <- merged_df[[paste0(m, "_R1")]]
   b <- merged_df[[paste0(m, "_R2")]]
-  cat(sprintf(
-    "%s: exact = %.0f%%, 2-point disagreements = %d of %d\n",
-    m, 100 * mean(a == b), sum(abs(a - b) == 2), length(a)
-  ))
-}
+
+  valid <- !is.na(a) & !is.na(b)
+  diff <- abs(a[valid] - b[valid])
+
+  data.frame(
+    Metric = m,
+    Category = c(
+      "Exact agreement",
+      "1-point disagreement",
+      "2-point disagreement"
+    ),
+    Proportion = c(
+      mean(diff == 0),
+      mean(diff == 1),
+      mean(diff == 2)
+    )
+  )
+}))
+
+plot_data$Metric <- factor(
+  plot_data$Metric,
+  levels = c("accuracy", "acceptability", "readability"),
+  labels = c("Accuracy", "Acceptability", "Readability")
+)
+
+plot_data$Category <- factor(
+  plot_data$Category,
+  levels = c(
+    "Exact agreement",
+    "1-point disagreement",
+    "2-point disagreement"
+  )
+)
+
+ggplot(plot_data, aes(x = Metric, y = Proportion, fill = Category)) +
+  geom_col(width = 0.65, color = "white") +
+  geom_text(
+    aes(label = scales::percent(Proportion, accuracy = 1)),
+    position = position_stack(vjust = 0.5),
+    size = 3.5
+  ) +
+  scale_fill_brewer(palette = "Set2") +
+  scale_y_continuous(
+    labels = scales::percent,
+    limits = c(0, 1),
+    expand = c(0, 0)
+  ) +
+  labs(
+    x = NULL,
+    y = "Percentage of paired ratings",
+    fill = "Inter-rater agreement"
+  ) +
+  theme_classic() +
+  theme(legend.position = "bottom")
+
+ggsave(
+  "agreement_stacked_bar.svg",
+  width = 7,
+  height = 5,
+  device = "svg"
+)
 
 cat("\n========================================\n")
 cat(sprintf(" INTER-RATER RELIABILITY (GWET'S AC2: %d RATERS)\n", num_raters))

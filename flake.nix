@@ -46,10 +46,13 @@
                 bayestestR
                 emmeans
                 performance
-                ggplot2
                 loo
                 irrCAC
                 boot
+
+                dplyr
+                ggplot2
+                svglite
 
                 styler
                 lintr
