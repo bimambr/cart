@@ -3,7 +3,7 @@ library(ggplot2)
 library(irrCAC)
 library(boot)
 
-if (!interactive()) pdf(NULL)
+source("utils.R")
 
 args <- commandArgs(trailingOnly = TRUE)
 
@@ -106,7 +106,7 @@ plot_data$Category <- factor(
   )
 )
 
-ggplot(plot_data, aes(x = Metric, y = Proportion, fill = Category)) +
+p <- ggplot(plot_data, aes(x = Metric, y = Proportion, fill = Category)) +
   geom_col(width = 0.65, color = "white") +
   geom_text(
     aes(label = scales::percent(Proportion, accuracy = 1)),
@@ -124,15 +124,9 @@ ggplot(plot_data, aes(x = Metric, y = Proportion, fill = Category)) +
     y = "Percentage of paired ratings",
     fill = "Inter-rater agreement"
   ) +
-  theme_classic() +
   theme(legend.position = "bottom")
 
-ggsave(
-  "agreement_stacked_bar.svg",
-  width = 7,
-  height = 5,
-  device = "svg"
-)
+save_figure(p, "agreement_stacked_bar.svg")
 
 cat("\n========================================\n")
 cat(sprintf(" INTER-RATER RELIABILITY (GWET'S AC2: %d RATERS)\n", num_raters))

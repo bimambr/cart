@@ -5,6 +5,8 @@ library(performance)
 library(ggplot2)
 library(loo)
 
+source("utils.R")
+
 df <- read.csv("translations_long.csv")
 
 tqa_table <- aggregate(
@@ -210,14 +212,13 @@ print_ppc_plots <- function(metrics) {
         y = "Count",
         fill = "Metric"
       ) +
-      theme_minimal() +
       theme(
         legend.position = "bottom",
         panel.grid.minor = element_blank()
       ) +
       scale_fill_brewer(palette = "Set2")
 
-    print(p)
+    save_figure(p, paste0("PPC_", m_type, ".svg"))
   }
 }
 
@@ -292,7 +293,6 @@ print_effect_plots <- function(metrics) {
         y = "Predictor",
         color = "Metric"
       ) +
-      theme_minimal() +
       theme(
         legend.position = "bottom",
         legend.box = "vertical",
@@ -307,7 +307,7 @@ print_effect_plots <- function(metrics) {
       p <- p + guides(shape = "none")
     }
 
-    print(p)
+    save_figure(p, paste0("Effects_", m_type, ".svg"))
   }
 }
 
